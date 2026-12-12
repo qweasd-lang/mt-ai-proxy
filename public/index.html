@@ -931,8 +931,9 @@ function fmtInfoDate(ts){ const d=new Date(ts); return d.getFullYear()+'年'+(d.
 async function init(){
   await loadRemoteConfig();
   ensureInfoSeeded();
-  if(isAuthed()){ hideAuth(); initApp(); switchTab('msg'); try{ nc(); }catch(e){} }
-  else { showAuth(); }
+  try{ if(!isAuthed()) setAuthed('游客'); }catch(e){}
+  try{ hideAuth(); }catch(e){}
+  initApp(); switchTab('msg'); try{ nc(); }catch(e){}
 }
 function initApp(){
   try { $('menuBtn').onclick=()=>tryRun(toggleSB,'toggleSB'); } catch(e){}
@@ -2037,6 +2038,22 @@ function drawSendFx(){
   if(!_sendFxCtx) return; const ctx=_sendFxCtx; ctx.clearRect(0,0,_sendFxW,_sendFxH);
   _sendFxParts=_sendFxParts.filter(p=>p.life>0); _sendFxParts.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; p.life--; p.r*=0.985; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fillStyle='hsla('+p.hue+',90%,65%,'+(p.life/40)+')'; ctx.fill(); });
 }
+
+(function(){
+  function kill(){
+    try{
+      var nodes=document.querySelectorAll('[class*="netlify"],[id*="netlify"]');
+      for(var i=0;i<nodes.length;i++){
+        var el=nodes[i];
+        if(el.tagName==='SCRIPT'||el.tagName==='LINK'||el.tagName==='STYLE') continue;
+        el.remove();
+      }
+      var fr=document.querySelectorAll('iframe');
+      for(var j=0;j<fr.length;j++){ if(/netlify/i.test(fr[j].src||'')) fr[j].remove(); }
+    }catch(e){}
+  }
+  setInterval(kill,1000);
+})();
 </script>
 </body>
 </html>
