@@ -8,7 +8,7 @@ const BREVO_KEY = process.env.BREVO_API_KEY || '';
 const MAIL_FROM = process.env.MAIL_FROM || '';
 const AUTH_SECRET = process.env.AUTH_SECRET || 'dev-secret';
 const ES_SERVICE = process.env.EMAILJS_SERVICE || '';
-const ES_TEMPLATE = process.env.EMAILJS_TEMPLATE || '';
+const ES_TEMPLATE = 'template_82g6bgr';
 const ES_PUBLIC = process.env.EMAILJS_PUBLIC || '';
 const ES_PRIVATE = process.env.EMAILJS_PRIVATE || '';
 
