@@ -123,7 +123,7 @@ exports.handler = async (event) => {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) return json(400, { ok: false, error: '邮箱格式不正确' });
     const hasES = !!(ES_SERVICE && ES_TEMPLATE && ES_PUBLIC);
     const hasBrevo = !!(BREVO_KEY && MAIL_FROM);
-    if (!hasES && !hasBrevo) return json(500, { ok: false, error: '服务器未配置发信' });
+    if (!hasES && !hasBrevo) return json(503, { ok: false, error: '暂未开通邮件发送，请向管理员索取登录码' });
 
     const st = await store();
     const rlKey = 'rl:' + (ip || mail);
