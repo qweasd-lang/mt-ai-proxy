@@ -7,6 +7,10 @@ const APP_TOKEN = process.env.APP_TOKEN || '';
 const BREVO_KEY = process.env.BREVO_API_KEY || '';
 const MAIL_FROM = process.env.MAIL_FROM || '';
 const AUTH_SECRET = process.env.AUTH_SECRET || 'dev-secret';
+const ES_SERVICE = process.env.EMAILJS_SERVICE || '';
+const ES_TEMPLATE = process.env.EMAILJS_TEMPLATE || '';
+const ES_PUBLIC = process.env.EMAILJS_PUBLIC || '';
+const ES_PRIVATE = process.env.EMAILJS_PRIVATE || '';
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -36,7 +40,29 @@ async function store() {
   }
 }
 
+async function sendViaEmailJS(to, code) {
+  const body = {
+    service_id: ES_SERVICE,
+    template_id: ES_TEMPLATE,
+    user_id: ES_PUBLIC,
+    accessToken: ES_PRIVATE,
+    template_params: {
+      to_email: to,
+      to_name: to.split('@')[0],
+      code: code,
+      app: 'MT聊天助手',
+    },
+  };
+  const r = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  return { ok: r.ok, status: r.status, text: await r.text() };
+}
+
 async function sendMail(to, code) {
+  if (ES_SERVICE && ES_TEMPLATE && ES_PUBLIC) return sendViaEmailJS(to, code);
   const body = {
     sender: { email: MAIL_FROM, name: 'MT聊天助手' },
     to: [{ email: to }],
@@ -72,7 +98,7 @@ exports.handler = async (event) => {
         ' | APP_TOKEN=' + (APP_TOKEN ? 'SET' : 'MISSING') +
         ' | UPSTREAM=' + UPSTREAM +
         ' | API_KEY=' + (API_KEY ? 'SET' : 'MISSING') +
-        ' | MAIL=' + (BREVO_KEY && MAIL_FROM ? 'SET' : 'MISSING'),
+        ' | MAIL=' + ((ES_SERVICE && ES_TEMPLATE && ES_PUBLIC) ? 'EMAILJS' : (BREVO_KEY && MAIL_FROM ? 'BREVO' : 'MISSING')),
     };
   }
 
@@ -95,7 +121,9 @@ exports.handler = async (event) => {
   if ('send' in q) {
     const mail = String(q.mail || '').trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) return json(400, { ok: false, error: '邮箱格式不正确' });
-    if (!BREVO_KEY || !MAIL_FROM) return json(500, { ok: false, error: '服务器未配置发信' });
+    const hasES = !!(ES_SERVICE && ES_TEMPLATE && ES_PUBLIC);
+    const hasBrevo = !!(BREVO_KEY && MAIL_FROM);
+    if (!hasES && !hasBrevo) return json(500, { ok: false, error: '服务器未配置发信' });
 
     const st = await store();
     const rlKey = 'rl:' + (ip || mail);
