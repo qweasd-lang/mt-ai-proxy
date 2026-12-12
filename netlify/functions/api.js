@@ -17,6 +17,24 @@ exports.handler = async (event) => {
   const q = event.queryStringParameters || {};
   const token = q.token || event.headers['x-app-token'] || '';
 
+  if ('config' in q) {
+    return {
+      statusCode: 200,
+      headers: { ...cors, 'content-type': 'application/json' },
+      body: JSON.stringify({
+        version: '5.2.6',
+        defaultModel: 'deepseek-v4-pro',
+        temperature: 0.7,
+        sysPrompt: '你是MT聊天助手，一个专业的中文AI助手。始终使用简体中文回复。',
+        models: [
+          { id: 'deepseek-v4-pro', name: 'DeepSeek-4Pro', desc: '文字' },
+          { id: 'deepseek-flash', name: 'DeepSeek-flash', desc: '文字+图片' },
+        ],
+        announcement: '',
+      }),
+    };
+  }
+
   if ('ping' in q) {
     return {
       statusCode: 200,
