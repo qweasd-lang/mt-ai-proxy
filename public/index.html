@@ -829,6 +829,17 @@ const MODEL_NAMES={'deepseek-v4-pro':'DeepSeek-4Pro','deepseek-flash':'DeepSeek-
 const MODEL_DESC={'deepseek-v4-pro':'文字','deepseek-flash':'文字+图片'};
 function modelLabel(id){ id=String(id||''); const n=MODEL_NAMES[id]||id; const d=MODEL_DESC[id]; return d? n+'（'+d+'）' : n; }
 let sysPrompt = '你是MT聊天助手，一个专业的中文AI助手。始终使用简体中文回复。';
+let REMOTE_CFG=null;
+async function loadRemoteConfig(){
+  try{
+    const r=await fetch(PROXY_BASE+'/.netlify/functions/api?config=1',{cache:'no-store'});
+    if(!r.ok) return;
+    REMOTE_CFG=await r.json();
+    if(REMOTE_CFG && typeof REMOTE_CFG.sysPrompt==='string' && REMOTE_CFG.sysPrompt) sysPrompt=REMOTE_CFG.sysPrompt;
+    if(REMOTE_CFG && typeof REMOTE_CFG.temperature==='number') temperature=REMOTE_CFG.temperature;
+    if(REMOTE_CFG && REMOTE_CFG.defaultModel && MODEL_ORDER.indexOf(REMOTE_CFG.defaultModel)>=0) model=REMOTE_CFG.defaultModel;
+  }catch(e){}
+}
 let myAvatar = null, aiAvatar = null, chatBg = null;
 function wrapCJK(s){ return String(s==null?'':s); }  /* 不再硬插换行，交给 CSS 自动换行 */
 let pendingAttach=null;
@@ -917,7 +928,8 @@ function ensureInfoSeeded(){
 function fmtInfoDate(ts){ const d=new Date(ts); return d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日'; }
 
 /* ========== 初始化 ========== */
-function init(){
+async function init(){
+  await loadRemoteConfig();
   ensureInfoSeeded();
   if(isAuthed()){ hideAuth(); initApp(); switchTab('msg'); try{ nc(); }catch(e){} }
   else { showAuth(); }
@@ -1071,7 +1083,7 @@ function renderModelList(kw){
   });
 }
 function closeSet(){ $('setM').classList.remove('show'); }
-function saveSet(){ if(pickModel) model=pickModel; const _rt=$('setRate'); if(_rt) ttsRate=parseFloat(_rt.value)||1; temperature=parseFloat($('setTemp').value); sysPrompt='你是MT聊天助手，一个专业的中文AI助手。始终使用简体中文回复。'; saveConfig(); closeSet(); toast('设置已更新'); }
+function saveSet(){ if(pickModel) model=pickModel; const _rt=$('setRate'); if(_rt) ttsRate=parseFloat(_rt.value)||1; temperature=parseFloat($('setTemp').value); if(!(REMOTE_CFG&&REMOTE_CFG.sysPrompt)) sysPrompt='你是MT聊天助手，一个专业的中文AI助手。始终使用简体中文回复。'; saveConfig(); closeSet(); toast('设置已更新'); }
 
 /* ========== 会话 ========== */
 function curConv(){ return chats.find(c=>c.id===curId)||null; }
