@@ -4,6 +4,6 @@
 
 [[redirects]]
   from = "/app.apk"
-  to = "https://github.com/qweasd-lang/mtchat1/raw/main/app.apk"
+  to = "https://raw.githubusercontent.com/qweasd-lang/mtchat1/main/app.apk"
   status = 200
   force = true
