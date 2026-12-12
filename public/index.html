@@ -776,7 +776,7 @@ const STORAGE_KEY = 'mt_chats_v1';
 var APP_VERSION = '5.2.5';
 const NETDISK_URL = 'https://share.feijipan.com/s/zdz0XoHi';
 let _updUrl = '';
-const UPDATE_SOURCES = ['https://raw.githubusercontent.com/qweasd-lang/mtchat1/main/version.json','https://cdn.jsdelivr.net/gh/qweasd-lang/mtchat1@main/version.json'];
+const UPDATE_SOURCES = ['./version.json','https://mt-ai-proxy-qweasd.netlify.app/version.json','https://cdn.jsdelivr.net/gh/qweasd-lang/mtchat1@main/version.json'];
 function _vcmp(a,b){ a=String(a||'0').split('.'); b=String(b||'0').split('.'); for(var i=0;i<Math.max(a.length,b.length);i++){ var x=parseInt(a[i]||'0',10), y=parseInt(b[i]||'0',10); if(x>y) return 1; if(x<y) return -1; } return 0; }
 function closeUpd(){ var m=$('updM'); if(m) m.classList.remove('show'); }
 function goUpd(){
