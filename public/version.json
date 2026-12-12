@@ -1,5 +1,5 @@
 {
-  "version": "5.2.6",
+  "version": "5.2.8",
   "url": "https://mt-ai-proxy-qweasd.netlify.app/app.apk",
-  "notes": "• 改为服务器托管：界面与接口全部在服务器，更新无需重装 APK\n• Key 不再存放在 App 内，改由服务器代理\n• 国内可直连，无需代理"
+  "notes": "• 退出登录改为应用内弹窗\n• 界面与逻辑回到本地，仅 API 与 Key 在服务器\n• 国内直连，无需代理"
 }
