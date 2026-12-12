@@ -1,3 +1,9 @@
 [build]
   publish = "public"
   functions = "netlify/functions"
+
+[[redirects]]
+  from = "/app.apk"
+  to = "https://github.com/qweasd-lang/mtchat1/raw/main/app.apk"
+  status = 200
+  force = true
